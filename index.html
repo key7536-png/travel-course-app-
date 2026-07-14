@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>여행코스 추천</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#2f6fed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="여행코스">
+<style>
+  :root{
+    --brand:#2f6fed;
+    --brand-dark:#1c3f9e;
+    --brand-light:#eaf1ff;
+    --ink:#14213d;
+    --sub:#6b7686;
+    --surface:#ffffff;
+    --bg:#f4f7fd;
+    --line:#e4eaf7;
+    --good:#1aa15a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
+    word-break:keep-all;
+    background:linear-gradient(180deg,#dfe9fb,#f4f7fd 40%);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:24px 12px;
+  }
+  .phone{
+    width:390px;
+    max-width:100%;
+    height:800px;
+    background:var(--bg);
+    border-radius:36px;
+    box-shadow:0 20px 60px rgba(20,33,61,0.28);
+    overflow:hidden;
+    border:8px solid #10151f;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .statusbar{ height:24px; background:#10151f; flex:none; }
+  .view{
+    flex:1;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    padding-bottom:16px;
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- topbar (sub-screens) ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:16px 18px 4px;
+    flex:none;
+  }
+  .topbar .back{
+    width:30px;height:30px;
+    border-radius:50%;
+    background:var(--surface);
+    border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    font-size:15px;
+    color:var(--ink);
+    flex:none;
+  }
+  .topbar .heading h2{ font-size:16px; font-weight:800; color:var(--ink); }
+  .topbar .heading p{ font-size:11.5px; color:var(--sub); margin-top:2px; }
+  .topbar .heart{
+    margin-left:auto;
+    width:32px;height:32px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--surface);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    font-size:15px;
+    flex:none;
+  }
+  .topbar .heart.active{ background:#ffe7ea; border-color:#ffb9c3; }
+
+  /* ---------- HOME ---------- */
+  .hero{
+    position:relative;
+    height:190px;
+    flex:none;
+    background:linear-gradient(160deg,#6fa8ff 0%,var(--brand) 55%,var(--brand-dark) 100%);
+    overflow:hidden;
+  }
+  .hero svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .hero .copy{
+    position:relative;
+    z-index:2;
+    padding:22px 22px 0;
+    color:#fff;
+  }
+  .hero .copy .eyebrow{ font-size:12px; opacity:0.85; font-weight:600; }
+  .hero .copy h1{ font-size:23px; font-weight:800; margin-top:6px; line-height:1.3; text-wrap:balance; }
+
+  .home-body{ padding:0 18px; }
+  .picker-card{
+    background:var(--surface);
+    border-radius:18px;
+    box-shadow:0 10px 24px rgba(20,33,61,0.12);
+    padding:16px;
+    margin-top:-34px;
+    position:relative;
+    z-index:3;
+  }
+  .picker-card label{ font-size:12.5px; font-weight:700; color:var(--ink); }
+  .region-field{
+    margin-top:8px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+    cursor:pointer;
+    background:#fff;
+  }
+  .region-field.filled{ border-color:var(--brand); }
+  .region-field .val{ font-size:14px; font-weight:700; color:var(--ink); }
+  .region-field .val.placeholder{ color:var(--sub); font-weight:500; }
+  .region-field .chev{ color:var(--sub); font-size:12px; }
+
+  .section-title{ font-size:13.5px; font-weight:800; color:var(--ink); margin:20px 0 10px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    border:1.5px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    padding:9px 13px;
+    border-radius:20px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    user-select:none;
+  }
+  .chip.active{ background:var(--brand); border-color:var(--brand); color:#fff; }
+  .hint{ font-size:11px; color:var(--sub); margin-top:10px; line-height:1.5; }
+
+  .cta{
+    margin-top:20px;
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    background:var(--brand);
+    color:#fff;
+    font-size:15px;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 10px 20px rgba(47,111,237,0.35);
+  }
+  .cta.secondary{
+    background:#fff;
+    color:var(--brand);
+    border:1.5px solid var(--brand);
+    box-shadow:none;
+  }
+  .cta:disabled{ background:#c3cadb; box-shadow:none; cursor:not-allowed; }
+  .cta:active:not(:disabled){ transform:scale(0.98); }
+
+  /* ---------- REGION GRID ---------- */
+  .region-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    padding:14px 18px 8px;
+  }
+  .region-tile{
+    border-radius:16px;
+    aspect-ratio:1/0.82;
+    position:relative;
+    overflow:hidden;
+    cursor:pointer;
+    display:flex;
+    align-items:flex-end;
+    border:2px solid transparent;
+  }
+  .region-tile.selected{ border-color:var(--brand); }
+  .region-tile .emoji{
+    position:absolute;
+    top:14px; left:50%; transform:translateX(-50%);
+    font-size:34px;
+  }
+  .region-tile .label{
+    width:100%;
+    text-align:center;
+    color:#fff;
+    font-weight:800;
+    font-size:13.5px;
+    padding:8px 0 10px;
+    background:linear-gradient(0deg, rgba(0,0,0,0.35), rgba(0,0,0,0));
+  }
+
+  /* ---------- COURSE TIMELINE ---------- */
+  .daytabs{
+    margin:6px 18px 0;
+    display:flex;
+    background:var(--surface);
+    border-radius:12px;
+    padding:4px;
+    gap:4px;
+    box-shadow:0 2px 8px rgba(20,33,61,0.06);
+    flex:none;
+  }
+  .daytab{
+    flex:1; text-align:center; padding:9px 0; border-radius:9px;
+    font-size:13px; font-weight:700; color:var(--sub); cursor:pointer;
+  }
+  .daytab.active{ background:var(--brand); color:#fff; }
+
+  .timeline{ padding:16px 18px 6px; display:flex; flex-direction:column; gap:12px; }
+  .trow{
+    display:flex;
+    gap:12px;
+    background:var(--surface);
+    border-radius:14px;
+    padding:10px;
+    box-shadow:0 2px 10px rgba(20,33,61,0.06);
+    align-items:center;
+  }
+  .thumb{
+    width:64px;height:64px;
+    border-radius:12px;
+    flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;
+  }
+  .trow .body{ min-width:0; }
+  .trow .time{ font-size:10.5px; font-weight:700; color:var(--brand); font-variant-numeric:tabular-nums; }
+  .trow .tag{ font-size:9.5px; font-weight:700; color:var(--brand); background:var(--brand-light); padding:1px 7px; border-radius:7px; margin-left:6px; }
+  .trow h3{ font-size:13.5px; color:var(--ink); margin-top:3px; }
+  .trow p{ font-size:11px; color:var(--sub); margin-top:2px; line-height:1.4; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+
+  .course-cta{ padding:6px 18px 4px; flex:none; }
+
+  /* ---------- 여행 준비물 (쿠팡 파트너스) ---------- */
+  .goods-list{
+    display:flex;
+    gap:10px;
+    padding:2px 18px 6px;
+    overflow-x:auto;
+  }
+  .gcard{
+    flex:none;
+    width:112px;
+    background:var(--surface);
+    border-radius:14px;
+    padding:12px 10px;
+    box-shadow:0 2px 10px rgba(20,33,61,0.06);
+    text-align:center;
+  }
+  .gcard .gicon{
+    width:44px;height:44px;
+    margin:0 auto 8px;
+    border-radius:12px;
+    background:var(--brand-light);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;
+  }
+  .gcard .gname{ font-size:11.5px; font-weight:800; color:var(--ink); line-height:1.3; }
+  .gcard .gdesc{ font-size:9.5px; color:var(--sub); margin-top:4px; line-height:1.4; min-height:2.6em; }
+  .gcard .ggo{
+    display:block; margin-top:8px; padding:7px 0; border-radius:8px;
+    background:var(--ink); color:#fff; font-size:10.5px; font-weight:800;
+    text-decoration:none;
+  }
+  .coupang-disclosure{ font-size:9.5px; color:var(--sub); padding:0 18px 6px; line-height:1.6; }
+
+  /* ---------- HOTELS ---------- */
+  .hotel-filters{ display:flex; gap:8px; padding:6px 18px 4px; overflow-x:auto; flex:none; }
+  .hotel-filters .f{
+    flex:none; padding:7px 13px; border-radius:16px; font-size:12px; font-weight:700;
+    border:1.5px solid var(--line); color:var(--ink); background:#fff; cursor:pointer; white-space:nowrap;
+  }
+  .hotel-filters .f.active{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .brandmark{ font-size:11px; font-weight:800; color:var(--sub); letter-spacing:0.5px; }
+
+  .hotel-list{ padding:12px 18px; display:flex; flex-direction:column; gap:12px; }
+  .hcard{
+    background:var(--surface);
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 4px 16px rgba(20,33,61,0.08);
+  }
+  .hcard .photo{
+    height:100px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:34px;
+    color:#fff;
+    position:relative;
+  }
+  .hcard .body{ padding:12px 14px; }
+  .hcard .name{ font-size:14px; font-weight:800; color:var(--ink); }
+  .hcard .desc{ font-size:11.5px; color:var(--sub); margin-top:4px; line-height:1.5; }
+  .hcard .go{
+    margin-top:10px; width:100%; padding:10px; border:none; border-radius:10px;
+    background:var(--ink); color:#fff; font-size:12.5px; font-weight:800; cursor:pointer;
+    display:block; text-decoration:none; text-align:center;
+  }
+  .affiliate-note{ font-size:10px; color:var(--sub); padding:2px 18px 14px; line-height:1.6; }
+
+  /* ---------- MY PAGE ---------- */
+  .promo{
+    background:linear-gradient(150deg,#6fa8ff,var(--brand-dark));
+    color:#fff;
+    margin:14px 18px 0;
+    border-radius:18px;
+    padding:18px;
+  }
+  .promo h2{ font-size:16px; font-weight:800; text-wrap:balance; word-break:keep-all; }
+  .promo p{ font-size:11.5px; opacity:0.9; margin-top:6px; line-height:1.5; }
+  .steps{ display:flex; flex-direction:column; gap:10px; margin:14px 18px 0; }
+  .step{
+    display:flex; align-items:center; gap:12px;
+    background:var(--surface); border-radius:14px; padding:12px 14px;
+    box-shadow:0 2px 10px rgba(20,33,61,0.06);
+  }
+  .step .ico{
+    width:36px;height:36px;border-radius:50%;
+    background:var(--brand-light); color:var(--brand);
+    display:flex;align-items:center;justify-content:center; font-size:16px; flex:none;
+  }
+  .step .t{ font-size:13px; font-weight:800; color:var(--ink); }
+  .step .d{ font-size:11px; color:var(--sub); margin-top:2px; }
+
+  .cid-card{
+    margin:16px 18px 0;
+    background:var(--surface);
+    border-radius:14px;
+    padding:14px;
+    box-shadow:0 2px 10px rgba(20,33,61,0.06);
+  }
+  .cid-card label{ font-size:12.5px; font-weight:800; color:var(--ink); }
+  .cid-row{ display:flex; gap:8px; margin-top:8px; }
+  .cid-row input{
+    flex:1; padding:10px 12px; border-radius:10px; border:1.5px solid var(--line);
+    font-size:13px; outline:none;
+  }
+  .cid-row input:focus-visible{ border-color:var(--brand); }
+  .cid-row button{
+    padding:10px 14px; border:none; border-radius:10px; background:var(--brand);
+    color:#fff; font-weight:800; font-size:12.5px; cursor:pointer;
+  }
+  .cid-status{ font-size:11px; margin-top:8px; color:var(--sub); line-height:1.5; }
+  .cid-status.ok{ color:var(--good); font-weight:700; }
+  .join-link{
+    display:block; text-align:center; margin:14px 18px 0; padding:12px;
+    border-radius:12px; border:1.5px solid var(--brand); color:var(--brand);
+    font-weight:800; font-size:13px; text-decoration:none;
+  }
+
+  /* ---------- FAVORITES ---------- */
+  .fav-list{ padding:14px 18px; display:flex; flex-direction:column; gap:10px; }
+  .fav-card{
+    background:var(--surface); border-radius:14px; padding:12px 14px;
+    box-shadow:0 2px 10px rgba(20,33,61,0.06);
+    display:flex; align-items:center; gap:10px; cursor:pointer;
+  }
+  .fav-card .emoji{ font-size:24px; flex:none; }
+  .fav-card .info{ flex:1; min-width:0; }
+  .fav-card .info .name{ font-size:13.5px; font-weight:800; color:var(--ink); }
+  .fav-card .info .meta{ font-size:11px; color:var(--sub); margin-top:2px; }
+  .fav-card .del{
+    flex:none; width:26px; height:26px; border-radius:50%; border:none;
+    background:var(--bg); color:var(--sub); font-size:13px; cursor:pointer;
+  }
+  .empty{ padding:40px 24px; text-align:center; color:var(--sub); font-size:13px; line-height:1.6; }
+
+  /* ---------- TAB BAR ---------- */
+  .tabbar{
+    flex:none;
+    display:flex;
+    border-top:1px solid var(--line);
+    background:#fff;
+  }
+  .tabbar button{
+    flex:1;
+    border:none; background:none; cursor:pointer;
+    padding:10px 0 12px;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    font-size:10.5px; font-weight:700; color:var(--sub);
+  }
+  .tabbar button .ic{ font-size:18px; }
+  .tabbar button.active{ color:var(--brand); }
+  .tabbar button:focus-visible, .chip:focus-visible, .cta:focus-visible{ outline:2px solid var(--brand); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="statusbar"></div>
+
+  <!-- ============ HOME ============ -->
+  <div class="view" id="view-home">
+    <div class="hero">
+      <svg viewBox="0 0 390 190" preserveAspectRatio="none">
+        <circle cx="330" cy="34" r="22" fill="#ffffff" opacity="0.18"/>
+        <path d="M0 150 Q60 130 130 148 T260 146 T390 140 V190 H0 Z" fill="#ffffff" opacity="0.10"/>
+        <path d="M0 168 Q80 150 160 166 T390 158 V190 H0 Z" fill="#ffffff" opacity="0.16"/>
+        <rect x="30" y="120" width="10" height="40" fill="#ffffff" opacity="0.16"/>
+        <rect x="46" y="100" width="14" height="60" fill="#ffffff" opacity="0.14"/>
+        <rect x="66" y="112" width="10" height="48" fill="#ffffff" opacity="0.16"/>
+        <rect x="300" y="108" width="12" height="52" fill="#ffffff" opacity="0.14"/>
+        <rect x="318" y="122" width="10" height="38" fill="#ffffff" opacity="0.16"/>
+      </svg>
+      <div class="copy">
+        <div class="eyebrow">여행이 쉬워지는 순간</div>
+        <h1>여행코스 추천</h1>
+      </div>
+    </div>
+
+    <div class="home-body">
+      <div class="picker-card">
+        <label>어디로 떠나시나요?</label>
+        <div class="region-field" id="region-field">
+          <span class="val placeholder" id="region-field-val">지역을 선택하세요</span>
+          <span class="chev">▾</span>
+        </div>
+
+        <div class="section-title" style="margin-top:18px;">이번 여행에서 원하는 것 (최대 3개)</div>
+        <div class="chips" id="chip-group">
+          <div class="chip" data-key="healing" tabindex="0">🌿 힐링·자연</div>
+          <div class="chip" data-key="photo" tabindex="0">📸 감성·포토존</div>
+          <div class="chip" data-key="food" tabindex="0">🍜 맛집·시장</div>
+          <div class="chip" data-key="activity" tabindex="0">🎢 액티비티</div>
+          <div class="chip" data-key="history" tabindex="0">🏮 역사·골목</div>
+          <div class="chip" data-key="night" tabindex="0">🌃 야경·핫플</div>
+        </div>
+        <button class="cta" id="btn-generate" disabled>코스 추천 받기</button>
+      </div>
+      <div class="hint" style="padding:0 4px;">지역과 취향을 바탕으로 1일차·2일차 코스와 근처 숙소를 추천해드려요.</div>
+    </div>
+  </div>
+
+  <!-- ============ REGION GRID ============ -->
+  <div class="view hidden" id="view-region">
+    <div class="topbar">
+      <div class="back" id="region-back">←</div>
+      <div class="heading">
+        <h2>지역 선택</h2>
+        <p>여행하고 싶은 지역을 선택하세요</p>
+      </div>
+    </div>
+    <div class="region-grid" id="region-grid"></div>
+  </div>
+
+  <!-- ============ COURSE TIMELINE ============ -->
+  <div class="view hidden" id="view-course">
+    <div class="topbar">
+      <div class="back" id="course-back">←</div>
+      <div class="heading">
+        <h2 id="course-title">여행 코스</h2>
+        <p id="course-sub"></p>
+      </div>
+      <div class="heart" id="course-heart">🤍</div>
+    </div>
+    <div class="daytabs">
+      <div class="daytab active" data-day="1" tabindex="0">1일차</div>
+      <div class="daytab" data-day="2" tabindex="0">2일차</div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+
+    <div class="section-title" style="padding:0 18px;">🛍️ 여행 준비물 추천</div>
+    <div class="goods-list" id="goods-list"></div>
+    <div class="coupang-disclosure">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+
+    <div class="course-cta">
+      <button class="cta" id="btn-to-hotels">숙소 추천 받기</button>
+    </div>
+  </div>
+
+  <!-- ============ HOTELS ============ -->
+  <div class="view hidden" id="view-hotels">
+    <div class="topbar">
+      <div class="back" id="hotels-back">←</div>
+      <div class="heading">
+        <h2 id="hotels-title">추천 숙소</h2>
+        <p>아고다 제휴 링크로 예약하면 수수료를 받아요</p>
+      </div>
+      <div class="brandmark">agoda</div>
+    </div>
+    <div class="hotel-filters" id="hotel-filters"></div>
+    <div class="hotel-list" id="hotel-list"></div>
+    <div class="affiliate-note" id="affiliate-note"></div>
+  </div>
+
+  <!-- ============ MY PAGE ============ -->
+  <div class="view hidden" id="view-mypage">
+    <div class="topbar"><div class="heading"><h2>마이</h2><p>내 여행 코스를 공유하고 수수료도 받아보세요</p></div></div>
+    <div class="promo">
+      <h2>아고다에서 예약하고 수수료 수익도 얻으세요!</h2>
+      <p>여행도 즐기고 수익도 만드는 스마트한 선택. 내가 만든 코스를 친구에게 공유하고, 친구가 호텔을 예약하면 수수료가 나에게 들어와요.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="ico">🔗</div><div><div class="t">간편한 공유</div><div class="d">나만의 여행 코스를 만들고 공유하세요</div></div></div>
+      <div class="step"><div class="ico">🏨</div><div><div class="t">호텔 예약</div><div class="d">친구가 아고다에서 호텔을 예약하면</div></div></div>
+      <div class="step"><div class="ico">💰</div><div><div class="t">수수료 수익</div><div class="d">예약 금액의 수수료를 내가 받아요</div></div></div>
+    </div>
+    <div class="cid-card">
+      <label>내 아고다 파트너 코드 (CID)</label>
+      <div class="cid-row">
+        <input type="text" id="cid-input" placeholder="예: 1947165">
+        <button id="cid-save">저장</button>
+      </div>
+      <div class="cid-status" id="cid-status">아직 설정 전이에요. 저장하면 이 코드로 예약 링크가 생성돼요.</div>
+    </div>
+    <a class="join-link" href="https://partners.agoda.com/ko-kr/" target="_blank" rel="noopener">아고다 파트너스 가입하기 ↗</a>
+  </div>
+
+  <!-- ============ FAVORITES ============ -->
+  <div class="view hidden" id="view-favorites">
+    <div class="topbar"><div class="heading"><h2>즐겨찾기</h2><p>저장해둔 여행 코스</p></div></div>
+    <div class="fav-list" id="fav-list"></div>
+  </div>
+
+  <div class="tabbar" id="tabbar">
+    <button data-tab="home" class="active"><span class="ic">🏠</span>홈</button>
+    <button data-tab="course"><span class="ic">🧭</span>코스</button>
+    <button data-tab="favorites"><span class="ic">🤍</span>즐겨찾기</button>
+    <button data-tab="mypage"><span class="ic">👤</span>마이</button>
+  </div>
+</div>
+
+<script>
+// ---------- 아고다 제휴 설정 ----------
+// 앱을 배포한 사람의 기본 CID. 방문자가 마이페이지에서 자신의 CID를 저장하면 그 값이 우선 사용됩니다.
+const DEFAULT_CID = "YOUR_CID";
+function getCid(){ return localStorage.getItem('myAgodaCid') || DEFAULT_CID; }
+function agodaLink(citySlug, keyword){
+  return `https://www.agoda.com/ko-kr/city/${citySlug}.html?cid=${getCid()}&text=${encodeURIComponent(keyword)}`;
+}
+
+// ---------- 쿠팡 파트너스 설정 ----------
+// 아래 이름별로 쿠팡 파트너스(https://partners.coupang.com) "링크 생성기"에서 만든
+// 실제 제휴 링크를 붙여넣으면 해당 상품 버튼이 그 링크로 연결됩니다.
+// 비워두면 임시로 쿠팡 검색 결과 페이지로 연결돼요 (수수료는 발생하지 않음).
+const COUPANG_LINKS = {
+  "기내용 캐리어": "",
+  "보조배터리": "",
+  "여행용 목베개": "",
+  "휴대용 멀티탭": "",
+  "여행용 파우치 세트": ""
+};
+const COUPANG_ITEMS = [
+  {name:"기내용 캐리어", emoji:"🧳", keyword:"기내용 캐리어", desc:"1박 2일에 딱 맞는 사이즈"},
+  {name:"보조배터리", emoji:"🔋", keyword:"보조배터리 대용량", desc:"여행 내내 방전 걱정 끝"},
+  {name:"여행용 목베개", emoji:"😴", keyword:"여행용 목베개", desc:"이동 중 편안한 휴식"},
+  {name:"휴대용 멀티탭", emoji:"🔌", keyword:"휴대용 멀티탭", desc:"숙소에서 여러 기기 동시 충전"},
+  {name:"여행용 파우치 세트", emoji:"🧴", keyword:"여행용 파우치 세트", desc:"세면도구 소분 정리에 유용"}
+];
+function coupangLink(item){
+  const custom = (COUPANG_LINKS[item.name] || "").trim();
+  if(custom) return custom;
+  return `https://www.coupang.com/np/search?q=${encodeURIComponent(item.keyword)}`;
+}
+function renderGoods(){
+  document.getElementById("goods-list").innerHTML = COUPANG_ITEMS.map(it=>`
+    <div class="gcard">
+      <div class="gicon">${it.emoji}</div>
+      <div class="gname">${it.name}</div>
+      <div class="gdesc">${it.desc}</div>
+      <a class="ggo" href="${coupangLink(it)}" target="_blank" rel="noopener">쿠팡에서 보기</a>
+    </div>
+  `).join("");
+}
+
+const TAG_META = {
+  healing:  {emoji:"🌿", label:"힐링·자연",   grad:"linear-gradient(135deg,#34d399,#059669)"},
+  photo:    {emoji:"📸", label:"감성·포토존", grad:"linear-gradient(135deg,#f9a8d4,#db2777)"},
+  food:     {emoji:"🍜", label:"맛집·시장",   grad:"linear-gradient(135deg,#fbbf24,#d97706)"},
+  activity: {emoji:"🎢", label:"액티비티",    grad:"linear-gradient(135deg,#60a5fa,#2563eb)"},
+  history:  {emoji:"🏮", label:"역사·골목",   grad:"linear-gradient(135deg,#fb923c,#b45309)"},
+  night:    {emoji:"🌃", label:"야경·핫플",   grad:"linear-gradient(135deg,#818cf8,#4338ca)"}
+};
+
+const REGION_META = {
+  "부산": {emoji:"🌉", grad:"linear-gradient(150deg,#38bdf8,#0369a1)"},
+  "서울": {emoji:"🏙️", grad:"linear-gradient(150deg,#a78bfa,#5b21b6)"},
+  "제주": {emoji:"🌴", grad:"linear-gradient(150deg,#2dd4bf,#0f766e)"},
+  "경주": {emoji:"🏯", grad:"linear-gradient(150deg,#fbbf24,#b45309)"},
+  "강릉": {emoji:"☕", grad:"linear-gradient(150deg,#7dd3fc,#0e7490)"},
+  "전주": {emoji:"🏮", grad:"linear-gradient(150deg,#fb923c,#9a3412)"},
+  "여수": {emoji:"⛵", grad:"linear-gradient(150deg,#34d399,#065f46)"},
+  "속초": {emoji:"🏔️", grad:"linear-gradient(150deg,#93c5fd,#1e3a8a)"},
+  "인천": {emoji:"🚢", grad:"linear-gradient(150deg,#60a5fa,#1e3a8a)"},
+  "수원": {emoji:"🏯", grad:"linear-gradient(150deg,#c4b5fd,#6d28d9)"},
+  "춘천": {emoji:"🍂", grad:"linear-gradient(150deg,#86efac,#15803d)"},
+  "단양": {emoji:"⛰️", grad:"linear-gradient(150deg,#5eead4,#0f766e)"},
+  "대전": {emoji:"🔬", grad:"linear-gradient(150deg,#fca5a5,#b91c1c)"},
+  "부여": {emoji:"🪷", grad:"linear-gradient(150deg,#fbcfe8,#a21caf)"},
+  "군산": {emoji:"🚂", grad:"linear-gradient(150deg,#fdba74,#c2410c)"},
+  "순천": {emoji:"🌾", grad:"linear-gradient(150deg,#bef264,#4d7c0f)"},
+  "광주": {emoji:"🎨", grad:"linear-gradient(150deg,#f9a8d4,#9d174d)"},
+  "목포": {emoji:"🎣", grad:"linear-gradient(150deg,#7dd3fc,#075985)"},
+  "대구": {emoji:"🍎", grad:"linear-gradient(150deg,#fca5a5,#9f1239)"},
+  "안동": {emoji:"🏮", grad:"linear-gradient(150deg,#fde68a,#92400e)"},
+  "포항": {emoji:"🌅", grad:"linear-gradient(150deg,#fdba74,#c2410c)"},
+  "울산": {emoji:"🐋", grad:"linear-gradient(150deg,#67e8f9,#155e75)"},
+  "통영": {emoji:"⛴️", grad:"linear-gradient(150deg,#38bdf8,#1e40af)"},
+  "거제": {emoji:"🌬️", grad:"linear-gradient(150deg,#5eead4,#0e7490)"}
+};
+
+// ---------- 지역별 데이터 (도시 슬러그는 아고다 실제 호텔 페이지 기준으로 확인됨) ----------
+const REGION_DATA = {
+  "부산": {
+    citySlug: "busan-kr",
+    places: {
+      healing: [
+        {name:"태종대", time:"09:00", desc:"기암절벽과 등대가 어우러진 해안 절경. 순환 다누비열차로 편하게 둘러볼 수 있어요."},
+        {name:"이기대 해안산책로", time:"10:30", desc:"광안대교 뷰를 보며 걷는 바다 산책로. 어울마당 전망대가 포토스팟."},
+        {name:"송정해변", time:"09:30", desc:"해운대보다 한적하고 서핑하기 좋은 해변. 아침 산책 코스로 추천."}
+      ],
+      photo: [
+        {name:"감천문화마을", time:"10:00", desc:"알록달록 계단식 마을, '한국의 마추픽추'. 골목마다 포토존이 가득."},
+        {name:"흰여울문화마을", time:"13:30", desc:"영도의 바다 절벽 마을. 좁은 골목과 바다 풍경이 인상적인 감성 명소."},
+        {name:"전포카페거리", time:"15:30", desc:"개성 있는 카페와 소품샵이 모인 거리, 걷기만 해도 사진이 남는 곳."}
+      ],
+      food: [
+        {name:"자갈치시장", time:"11:00", desc:"부산 대표 수산시장, 싱싱한 회와 씨앗호떡을 함께 즐겨보세요."},
+        {name:"국제시장·부평깡통시장", time:"12:00", desc:"먹자골목에서 비빔당면, 유부주머니 등 부산 로컬푸드 탐방."},
+        {name:"밀면거리", time:"12:30", desc:"부산 여름 별미 밀면 맛집이 모여있는 곳, 시원하게 한 끼."}
+      ],
+      activity: [
+        {name:"해운대 블루라인파크", time:"09:30", desc:"해안선을 따라 달리는 스카이캡슐과 해변열차로 즐기는 액티비티."},
+        {name:"더베이101 요트투어", time:"18:00", desc:"광안대교 야경을 바다 위에서 감상하는 선셋·야간 요트투어."},
+        {name:"송도 구름산책로·케이블카", time:"14:30", desc:"바다 위를 걷는 구름다리와 케이블카로 즐기는 스릴 넘치는 오션뷰."}
+      ],
+      history: [
+        {name:"초량이바구길", time:"10:00", desc:"168계단과 옛 골목이 남아있는 부산 근현대사의 흔적을 걷는 길."},
+        {name:"유엔기념공원", time:"13:00", desc:"세계 유일의 유엔군 묘지, 고요하고 아름다운 조경이 인상적."},
+        {name:"동래읍성역사관", time:"11:00", desc:"부산의 옛 성곽과 역사를 함께 둘러볼 수 있는 유적지."}
+      ],
+      night: [
+        {name:"광안리 해변 야경", time:"19:30", desc:"광안대교 조명과 함께 즐기는 부산 최고의 야경 명소."},
+        {name:"마린시티 더베이101", time:"20:00", desc:"해운대 마천루 야경과 함께하는 감성 산책, 야간 조명쇼 감상."},
+        {name:"부산타워 야경", time:"19:00", desc:"용두산공원에서 남포동과 부산항을 한눈에 담는 야경 명소."}
+      ]
+    },
+    hotels: [
+      {name:"해운대·마린시티", desc:"해변 바로 앞, 오션뷰 호텔 밀집 지역", keyword:"해운대"},
+      {name:"서면", desc:"교통 중심지, 가성비 숙소와 번화가", keyword:"서면"},
+      {name:"남포동·광안리", desc:"야경·먹거리와 가까운 관광 숙박지", keyword:"광안리"}
+    ]
+  },
+  "서울": {
+    citySlug: "seoul-kr",
+    places: {
+      healing: [
+        {name:"서울숲", time:"10:00", desc:"도심 속 넓은 숲과 사슴방사장이 있는 힐링 공원, 산책과 피크닉에 좋아요."},
+        {name:"북한산 둘레길", time:"09:30", desc:"가볍게 걷기 좋은 완만한 둘레길, 도심 근교에서 숲 힐링을 즐길 수 있어요."},
+        {name:"반포한강공원", time:"14:00", desc:"한강을 따라 자전거와 피크닉을 즐기는 도심 속 휴식 공간."}
+      ],
+      photo: [
+        {name:"익선동 한옥거리", time:"11:00", desc:"좁은 골목 사이 개성 있는 카페와 한옥이 어우러진 감성 포토존."},
+        {name:"서촌 자하문로", time:"13:00", desc:"조용한 골목과 갤러리, 카페가 모인 레트로 감성 동네."},
+        {name:"롯데월드타워 서울스카이", time:"16:00", desc:"서울 전경을 한눈에 담는 초고층 전망대."}
+      ],
+      food: [
+        {name:"광장시장", time:"12:00", desc:"마약김밥, 빈대떡, 육회 등 서울 대표 먹거리 골목."},
+        {name:"을지로 노포거리", time:"18:30", desc:"오랜 역사를 가진 노포들이 모인 골목, 노가리와 골뱅이가 유명."},
+        {name:"홍대 맛집거리", time:"12:30", desc:"다양한 맛집과 트렌디한 식당이 모인 젊음의 거리."}
+      ],
+      activity: [
+        {name:"롯데월드 어드벤처", time:"10:00", desc:"실내외 놀이기구를 모두 즐길 수 있는 도심 테마파크."},
+        {name:"한강 수상레저(반포)", time:"14:30", desc:"카약, 자전거 등 한강에서 즐기는 액티비티."},
+        {name:"N서울타워 케이블카", time:"17:00", desc:"남산을 오르는 케이블카와 전망대 액티비티."}
+      ],
+      history: [
+        {name:"경복궁", time:"09:30", desc:"조선의 법궁, 수문장 교대식과 근정전이 볼거리."},
+        {name:"창덕궁 후원", time:"11:00", desc:"유네스코 세계유산, 아름다운 궁궐 정원 산책."},
+        {name:"북촌한옥마을", time:"13:30", desc:"전통 한옥이 밀집한 골목, 서울의 역사를 걷는 코스."}
+      ],
+      night: [
+        {name:"반포 무지개분수", time:"19:30", desc:"한강 다리에서 펼쳐지는 화려한 분수쇼 야경."},
+        {name:"남산타워 야경", time:"20:00", desc:"서울 전경을 내려다보는 대표 야경 명소."},
+        {name:"여의도 한강공원", time:"19:00", desc:"63빌딩 불빛과 함께 즐기는 한강 야경 피크닉."}
+      ]
+    },
+    hotels: [
+      {name:"명동·을지로", desc:"쇼핑과 관광 접근성이 좋은 도심 지역", keyword:"명동"},
+      {name:"홍대·합정", desc:"젊음의 거리, 가성비 숙소가 많은 지역", keyword:"홍대"},
+      {name:"강남·역삼", desc:"교통 요지, 비즈니스·고급 호텔 밀집", keyword:"강남"}
+    ]
+  },
+  "제주": {
+    citySlug: "jeju-island-kr",
+    places: {
+      healing: [
+        {name:"사려니숲길", time:"09:30", desc:"삼나무가 우거진 신비로운 숲길, 힐링 트레킹 코스로 유명."},
+        {name:"협재해수욕장", time:"10:30", desc:"에메랄드빛 바다와 흰 모래가 펼쳐지는 대표 해변."},
+        {name:"우도 올레길", time:"14:00", desc:"배로 건너는 작은 섬, 자전거로 둘러보는 해안 올레길."}
+      ],
+      photo: [
+        {name:"월정리 카페거리", time:"11:00", desc:"바다 전망 카페가 줄지은 감성 포토존."},
+        {name:"성산일출봉", time:"13:00", desc:"유네스코 세계자연유산, 일출 명소이자 대표 포토스팟."},
+        {name:"에코랜드", time:"15:00", desc:"원시림 숲 기차 여행, 이국적인 풍경의 테마파크."}
+      ],
+      food: [
+        {name:"흑돼지 거리(제주시)", time:"12:00", desc:"제주 대표 먹거리 흑돼지구이 맛집이 모인 거리."},
+        {name:"고기국수 맛집", time:"12:30", desc:"제주 향토음식 고기국수를 맛볼 수 있는 노포."},
+        {name:"해녀의부엌 물회", time:"18:00", desc:"해녀가 직접 잡은 해산물로 만든 시원한 물회."}
+      ],
+      activity: [
+        {name:"카트 체험", time:"10:00", desc:"중문 일대에서 즐기는 스릴 넘치는 카트 레이싱."},
+        {name:"서귀포 잠수함 투어", time:"14:00", desc:"바닷속 산호와 물고기를 직접 보는 잠수함 체험."},
+        {name:"스노클링·ATV", time:"15:30", desc:"협재·금능 해변에서 즐기는 해양 액티비티."}
+      ],
+      history: [
+        {name:"제주민속촌", time:"10:30", desc:"옛 제주 생활상을 재현한 전통 마을."},
+        {name:"항몽유적지", time:"13:30", desc:"삼별초 항쟁의 흔적이 남아있는 역사 유적지."},
+        {name:"성읍민속마을", time:"11:30", desc:"초가와 돌담이 남아있는 제주 전통 마을."}
+      ],
+      night: [
+        {name:"성산일출봉 별빛", time:"20:00", desc:"도심 불빛 없이 쏟아지는 별빛 감상 명소."},
+        {name:"탑동 야경", time:"19:30", desc:"제주시 해안도로를 따라 즐기는 방파제 야경."},
+        {name:"협재 해변 노을", time:"19:00", desc:"비양도를 배경으로 지는 붉은 노을 명소."}
+      ]
+    },
+    hotels: [
+      {name:"제주시 연동", desc:"공항 접근성 좋은 번화가, 숙소 선택지 다양", keyword:"제주시"},
+      {name:"서귀포 중문", desc:"리조트형 호텔이 모인 관광단지", keyword:"중문"},
+      {name:"애월", desc:"감성 카페와 바다뷰 숙소가 많은 서쪽 해안", keyword:"애월"}
+    ]
+  },
+  "경주": {
+    citySlug: "gyeongju-si-kr",
+    places: {
+      healing: [
+        {name:"보문호수공원", time:"09:30", desc:"호수를 따라 걷는 산책로, 벚꽃과 조명이 아름다운 공원."},
+        {name:"대릉원 산책", time:"10:30", desc:"고분이 펼쳐진 넓은 잔디밭을 걷는 여유로운 코스."},
+        {name:"감포 해변", time:"14:00", desc:"경주에서 만나는 조용한 동해 바다."}
+      ],
+      photo: [
+        {name:"첨성대", time:"11:00", desc:"동양 최고(最古)의 천문대, 낮과 밤 모두 인기 포토존."},
+        {name:"황리단길", time:"13:00", desc:"한옥과 감성 카페가 어우러진 경주 대표 산책로."},
+        {name:"동궁과 월지", time:"16:30", desc:"신라 왕궁의 별궁터, 연못에 비친 야경이 특히 유명."}
+      ],
+      food: [
+        {name:"황남빵거리", time:"12:00", desc:"경주 명물 황남빵을 맛볼 수 있는 원조 거리."},
+        {name:"쌈밥거리", time:"12:30", desc:"다양한 쌈채소와 함께 즐기는 경주식 한정식."},
+        {name:"경주국밥", time:"18:00", desc:"얼큰한 국물이 일품인 경주 향토 국밥집."}
+      ],
+      activity: [
+        {name:"경주월드", time:"10:00", desc:"롤러코스터와 놀이기구를 즐기는 테마파크."},
+        {name:"보문단지 자전거", time:"14:30", desc:"호수를 따라 자전거를 타는 대여 코스."},
+        {name:"첨성대 야간투어", time:"19:30", desc:"조명이 켜진 고도(古都)를 걷는 야간 도보 투어."}
+      ],
+      history: [
+        {name:"불국사", time:"09:00", desc:"유네스코 세계문화유산, 신라 불교 예술의 정수."},
+        {name:"석굴암", time:"10:30", desc:"석굴 속 본존불상으로 유명한 신라 대표 유적."},
+        {name:"대릉원·천마총", time:"13:30", desc:"신라 왕릉이 모인 고분군, 천마도로 유명한 천마총."}
+      ],
+      night: [
+        {name:"동궁과 월지 야경", time:"19:30", desc:"연못에 비친 궁궐 조명이 만드는 환상적인 야경."},
+        {name:"첨성대 조명", time:"20:00", desc:"은은한 조명 아래 신비로운 분위기의 야경 명소."},
+        {name:"황리단길 야시장", time:"19:00", desc:"밤에도 활기 넘치는 한옥거리 먹거리 골목."}
+      ]
+    },
+    hotels: [
+      {name:"보문관광단지", desc:"호수 전망 리조트·호텔이 모인 관광지구", keyword:"보문단지"},
+      {name:"황리단길·경주시내", desc:"도보 여행에 편리한 시내 중심 숙소", keyword:"경주 시내"}
+    ]
+  },
+  "강릉": {
+    citySlug: "gangneung-si-kr",
+    places: {
+      healing: [
+        {name:"안반데기", time:"09:00", desc:"구름 위 고원 마을, 배추밭과 일출로 유명한 힐링 명소."},
+        {name:"경포호수길", time:"10:30", desc:"호수를 따라 걷는 완만한 산책로, 벚꽃길로도 유명."},
+        {name:"정동진 해변", time:"14:00", desc:"바다와 가장 가까운 기차역으로 유명한 해변."}
+      ],
+      photo: [
+        {name:"안목해변 커피거리", time:"11:00", desc:"바다 전망 카페가 줄지은 강릉 대표 감성 명소."},
+        {name:"경포대", time:"13:00", desc:"관동팔경 중 하나, 누각과 호수가 어우러진 풍경."},
+        {name:"주문진 방파제", time:"15:30", desc:"알록달록 그림이 그려진 방파제, 드라마 촬영지로 유명."}
+      ],
+      food: [
+        {name:"초당순두부마을", time:"12:00", desc:"바닷물로 간을 맞춘 강릉 전통 순두부 맛집이 모인 마을."},
+        {name:"짬뽕순두부", time:"12:30", desc:"얼큰함과 부드러움을 함께 즐기는 강릉 별미."},
+        {name:"강릉 회국수", time:"18:00", desc:"새콤달콤한 강릉식 물회국수."}
+      ],
+      activity: [
+        {name:"강문해변 서핑", time:"10:00", desc:"초보자도 즐기기 좋은 강릉 대표 서핑 스팟."},
+        {name:"오죽헌 한복체험", time:"13:30", desc:"신사임당의 생가에서 즐기는 전통 한복 체험."},
+        {name:"경포 자전거", time:"15:00", desc:"호수 둘레를 도는 자전거 대여 코스."}
+      ],
+      history: [
+        {name:"오죽헌", time:"10:30", desc:"신사임당과 율곡 이이가 태어난 유서 깊은 고택."},
+        {name:"강릉대도호부관아", time:"13:00", desc:"고려·조선시대 지방 관청의 모습을 간직한 유적."},
+        {name:"참소리축음기박물관", time:"14:30", desc:"세계 각지의 축음기와 에디슨 발명품을 전시한 박물관."}
+      ],
+      night: [
+        {name:"경포호 야경", time:"19:30", desc:"호수에 비친 조명이 만드는 잔잔한 야경."},
+        {name:"안목해변 카페야경", time:"20:00", desc:"파도 소리와 함께 즐기는 커피거리 야경."},
+        {name:"정동진 새벽바다", time:"05:30", desc:"이른 새벽 기차역 앞에서 맞는 동해 일출."}
+      ]
+    },
+    hotels: [
+      {name:"강릉역·시내", desc:"KTX역과 가까운 교통 편리한 지역", keyword:"강릉역"},
+      {name:"경포·안목해변", desc:"해변 바로 앞 오션뷰 숙소 밀집 지역", keyword:"경포"}
+    ]
+  },
+  "전주": {
+    citySlug: "jeonju-si-kr",
+    places: {
+      healing: [
+        {name:"오목대", time:"09:30", desc:"한옥마을을 내려다보는 언덕, 완만한 산책 코스."},
+        {name:"덕진공원", time:"10:30", desc:"연꽃이 가득한 호수를 따라 걷는 여유로운 공원."},
+        {name:"전주천 산책로", time:"14:00", desc:"도심을 가로지르는 하천을 따라 걷는 힐링 코스."}
+      ],
+      photo: [
+        {name:"전주 한옥마을 골목", time:"11:00", desc:"팔백여 채의 한옥이 모인 전주 대표 명소."},
+        {name:"자만벽화마을", time:"13:00", desc:"알록달록한 벽화가 가득한 언덕 마을."},
+        {name:"경기전", time:"16:00", desc:"태조 이성계의 어진을 모신 궁궐 같은 전각."}
+      ],
+      food: [
+        {name:"전주비빔밥", time:"12:00", desc:"전주 3대 명물 중 하나, 놋그릇에 담긴 정갈한 비빔밥."},
+        {name:"콩나물국밥거리", time:"12:30", desc:"해장에 좋은 전주식 콩나물국밥 맛집 거리."},
+        {name:"남부시장 청년몰", time:"18:00", desc:"젊은 상인들이 운영하는 야시장 먹거리 골목."}
+      ],
+      activity: [
+        {name:"한복 체험", time:"10:00", desc:"한옥마을에서 즐기는 전통 한복 대여 체험."},
+        {name:"전동성당 포토투어", time:"13:30", desc:"서양식 성당 건축물을 배경으로 한 사진 투어."},
+        {name:"완산칠봉 야경길", time:"19:00", desc:"전주 시내를 내려다보는 야간 산책 코스."}
+      ],
+      history: [
+        {name:"경기전", time:"10:30", desc:"조선 왕조의 발상지를 기념하는 유서 깊은 전각."},
+        {name:"전주향교", time:"13:00", desc:"은행나무와 고즈넉한 분위기가 어우러진 유교 교육기관."},
+        {name:"풍남문", time:"15:30", desc:"전주읍성의 남쪽 문, 전주의 상징적인 문화재."}
+      ],
+      night: [
+        {name:"한옥마을 야경", time:"19:30", desc:"기와지붕 사이로 은은한 조명이 어우러진 야경."},
+        {name:"오목대 야경", time:"20:00", desc:"한옥마을 전체를 내려다보는 파노라마 야경."},
+        {name:"남천교 청연루", time:"19:00", desc:"전주천 다리 위 누각에서 즐기는 야경."}
+      ]
+    },
+    hotels: [
+      {name:"한옥마을 인근", desc:"도보로 관광지 이동이 편리한 숙소 밀집 지역", keyword:"전주 한옥마을"},
+      {name:"전주역·시내", desc:"교통이 편리한 신시가지 숙박 지역", keyword:"전주역"}
+    ]
+  },
+  "여수": {
+    citySlug: "yeosu-si-kr",
+    places: {
+      healing: [
+        {name:"오동도 산책로", time:"09:30", desc:"동백나무 숲으로 둘러싸인 섬, 바다를 끼고 걷는 산책로."},
+        {name:"향일암", time:"10:30", desc:"바다를 마주한 절벽 위 사찰, 일출 명소로 유명."},
+        {name:"돌산대교 산책", time:"14:00", desc:"바다를 가로지르는 다리 주변을 걷는 여유로운 코스."}
+      ],
+      photo: [
+        {name:"낭만포차거리", time:"18:00", desc:"여수 밤바다를 배경으로 한 대표 포장마차 거리."},
+        {name:"해상케이블카", time:"13:00", desc:"바다 위를 가로지르는 케이블카에서 보는 절경."},
+        {name:"종포해양공원", time:"16:00", desc:"여수 바다와 도심이 어우러진 풍경 명소."}
+      ],
+      food: [
+        {name:"여수 게장백반", time:"12:00", desc:"여수의 대표 별미, 간장게장과 함께하는 한상차림."},
+        {name:"서대회무침", time:"12:30", desc:"새콤달콤한 여수 향토 별미."},
+        {name:"돌산갓김치 정식", time:"18:30", desc:"알싸한 돌산갓김치와 함께하는 여수식 백반."}
+      ],
+      activity: [
+        {name:"해상케이블카", time:"11:00", desc:"바다 위를 오가는 스릴 넘치는 케이블카 체험."},
+        {name:"유람선 투어", time:"14:30", desc:"여수 바다와 섬들을 도는 유람선 관광."},
+        {name:"이순신광장 자전거", time:"10:00", desc:"해안을 따라 자전거로 즐기는 여수 바다."}
+      ],
+      history: [
+        {name:"진남관", time:"10:30", desc:"임진왜란 당시 수군 지휘본부, 국내 최대 규모 단층 목조건물."},
+        {name:"이순신광장", time:"13:00", desc:"이순신 장군의 흔적이 남아있는 여수의 중심 광장."},
+        {name:"흥국사", time:"14:30", desc:"임진왜란 승병의 역사가 깃든 고찰."}
+      ],
+      night: [
+        {name:"여수 밤바다(낭만포차)", time:"19:30", desc:"노래로도 유명한 여수의 대표 야경 명소."},
+        {name:"돌산대교 야경", time:"20:00", desc:"조명이 켜진 다리와 바다가 어우러진 야경."},
+        {name:"오동도 야경", time:"19:00", desc:"동백숲 사이로 보이는 고즈넉한 밤바다."}
+      ]
+    },
+    hotels: [
+      {name:"여수엑스포·낭만포차거리", desc:"야경 명소와 가까운 관광 중심 숙박지", keyword:"여수엑스포"},
+      {name:"구도심·중앙동", desc:"전통 시장과 가까운 시내 숙소 지역", keyword:"여수 중앙동"}
+    ]
+  },
+  "속초": {
+    citySlug: "sokcho-si-kr",
+    places: {
+      healing: [
+        {name:"영랑호 둘레길", time:"09:30", desc:"호수를 따라 걷는 완만한 산책 코스, 설악산 조망 명소."},
+        {name:"설악산 소공원", time:"10:30", desc:"설악산 입구의 완만한 트레킹 코스."},
+        {name:"속초해수욕장", time:"14:00", desc:"맑은 동해를 즐길 수 있는 대표 해변."}
+      ],
+      photo: [
+        {name:"속초 아바이마을", time:"11:00", desc:"갯배를 타고 건너는 정겨운 어촌 마을."},
+        {name:"외옹치 바다향기로", time:"13:00", desc:"해안 절벽을 따라 걷는 데크길, 탁 트인 바다 전망."},
+        {name:"설악산 흔들바위", time:"15:00", desc:"큰 바위와 함께 인생샷을 남기는 명소."}
+      ],
+      food: [
+        {name:"중앙시장 닭강정", time:"12:00", desc:"속초 명물, 바삭하고 매콤한 닭강정 골목."},
+        {name:"아바이순대", time:"12:30", desc:"함경도식 피순대로 유명한 속초 향토음식."},
+        {name:"속초 물회", time:"18:00", desc:"신선한 회와 야채를 비벼먹는 시원한 물회."}
+      ],
+      activity: [
+        {name:"설악산 케이블카", time:"10:00", desc:"권금성까지 오르는 케이블카, 설악산 절경 감상."},
+        {name:"속초해변 액티비티", time:"14:30", desc:"서핑, 패들보드 등 해양 스포츠 체험."},
+        {name:"속초 아쿠아리움", time:"13:00", desc:"다양한 해양생물을 만나는 실내 체험관."}
+      ],
+      history: [
+        {name:"속초해양박물관", time:"10:30", desc:"동해와 어업 문화를 소개하는 박물관."},
+        {name:"아바이마을 역사관", time:"13:30", desc:"실향민의 삶과 역사를 담은 전시관."},
+        {name:"신흥사", time:"11:30", desc:"설악산 자락의 유서 깊은 사찰."}
+      ],
+      night: [
+        {name:"영랑호 야경", time:"19:30", desc:"호수에 비친 조명과 설악산 실루엣이 어우러진 야경."},
+        {name:"속초해수욕장 밤바다", time:"20:00", desc:"파도 소리를 들으며 즐기는 밤바다 산책."},
+        {name:"중앙시장 야시장", time:"19:00", desc:"밤에도 북적이는 먹거리 골목 야경."}
+      ]
+    },
+    hotels: [
+      {name:"속초해수욕장·중앙시장", desc:"해변과 시장이 가까운 중심 숙박지", keyword:"속초 해수욕장"},
+      {name:"설악산 입구", desc:"등산·자연 여행에 편리한 숙소 지역", keyword:"설악산"}
+    ]
+  },
+  "인천": {
+    citySlug: "incheon-kr",
+    places: {
+      healing: [
+        {name:"을왕리해변", time:"09:30", desc:"낙조로 유명한 인천 대표 해변, 가족 단위 나들이로 인기."},
+        {name:"소래습지생태공원", time:"10:00", desc:"염전과 갈대밭이 어우러진 생태공원, 가벼운 산책 코스."},
+        {name:"무의도 하나개해수욕장", time:"14:00", desc:"썰물 때 넓은 갯벌이 드러나는 조용한 섬 해변."}
+      ],
+      photo: [
+        {name:"차이나타운", time:"11:00", desc:"붉은 조형물과 벽화거리가 가득한 이국적인 포토존."},
+        {name:"송도 센트럴파크", time:"13:30", desc:"도심 속 수변 공원, 마천루 스카이라인과 어우러진 풍경."},
+        {name:"인천대교 전망대", time:"16:00", desc:"바다를 가로지르는 인천대교를 한눈에 담는 명소."}
+      ],
+      food: [
+        {name:"신포국제시장", time:"12:00", desc:"인천 대표 시장, 신포닭강정과 순대가 유명."},
+        {name:"차이나타운 짜장면거리", time:"12:30", desc:"짜장면의 발상지, 원조 중화요리 골목."},
+        {name:"소래포구", time:"18:00", desc:"싱싱한 젓갈과 해산물을 맛볼 수 있는 포구 시장."}
+      ],
+      activity: [
+        {name:"월미도 놀이공원", time:"10:00", desc:"바다 전망과 함께 즐기는 소규모 유원지."},
+        {name:"월미바다열차", time:"14:30", desc:"월미도 해안선을 도는 모노레일 체험."},
+        {name:"영종도 씨사이드파크 자전거", time:"15:00", desc:"바닷바람을 맞으며 즐기는 자전거 라이딩 코스."}
+      ],
+      history: [
+        {name:"인천개항박물관", time:"10:30", desc:"근대 개항기 인천의 역사를 담은 박물관."},
+        {name:"자유공원", time:"13:00", desc:"한국 최초의 서양식 공원, 맥아더 동상이 있는 명소."},
+        {name:"강화도 고인돌유적", time:"11:00", desc:"유네스코 세계유산으로 등재된 선사시대 유적."}
+      ],
+      night: [
+        {name:"월미도 놀이공원 야경", time:"19:30", desc:"조명이 켜진 바닷가 놀이공원의 낭만적인 야경."},
+        {name:"송도 센트럴파크 야경", time:"20:00", desc:"고층 빌딩 불빛이 수변에 비치는 도심 야경."},
+        {name:"인천대교 야경", time:"19:00", desc:"조명이 켜진 대교와 바다가 어우러진 풍경."}
+      ]
+    },
+    hotels: [
+      {name:"송도국제도시", desc:"신축 호텔과 컨벤션이 밀집한 지역", keyword:"송도"},
+      {name:"영종도·공항 인근", desc:"공항 접근성 좋은 리조트형 숙소", keyword:"영종도"}
+    ]
+  },
+  "수원": {
+    citySlug: "suwon-si-kr",
+    places: {
+      healing: [
+        {name:"광교호수공원", time:"09:30", desc:"넓은 호수를 따라 걷는 수원 대표 힐링 명소."},
+        {name:"수원화성 성곽길", time:"10:30", desc:"성벽을 따라 걷는 완만한 둘레길, 사계절 산책 코스."}
+      ],
+      photo: [
+        {name:"행리단길", time:"13:00", desc:"개성 있는 카페와 소품샵이 모인 감성 골목."},
+        {name:"화성행궁", time:"11:00", desc:"조선 정조의 행궁, 한복 입고 사진 찍기 좋은 명소."}
+      ],
+      food: [
+        {name:"못골시장", time:"12:00", desc:"수원 대표 전통시장, 다양한 먹거리 골목."},
+        {name:"수원왕갈비통닭거리", time:"18:00", desc:"수원 명물 갈비통닭을 맛볼 수 있는 거리."}
+      ],
+      activity: [
+        {name:"화성어차", time:"10:00", desc:"수원화성을 도는 관광열차 체험."},
+        {name:"수원화성 국궁체험장", time:"14:00", desc:"전통 활쏘기를 체험할 수 있는 공간."}
+      ],
+      history: [
+        {name:"수원화성", time:"09:30", desc:"유네스코 세계문화유산, 정조가 축조한 조선의 계획도시 성곽."},
+        {name:"화성행궁", time:"11:00", desc:"정조가 머물던 임시 궁궐, 수문장 교대식이 유명."},
+        {name:"팔달문", time:"13:30", desc:"수원화성의 남쪽 관문, 전통 건축미가 돋보이는 문화재."}
+      ],
+      night: [
+        {name:"수원화성 야경", time:"19:30", desc:"조명이 켜진 성곽과 장안문의 야경."},
+        {name:"화성행궁 달빛산책", time:"20:00", desc:"야간 개장 시 즐기는 고즈넉한 행궁 산책."},
+        {name:"광교호수공원 야경", time:"19:00", desc:"호수에 비친 도심 야경."}
+      ]
+    },
+    hotels: [
+      {name:"광교신도시", desc:"신축 호텔과 복합쇼핑몰이 가까운 숙박지", keyword:"광교"},
+      {name:"수원역·인계동", desc:"교통 중심지, 번화가 숙소 밀집 지역", keyword:"수원역"}
+    ]
+  },
+  "춘천": {
+    citySlug: "chuncheon-si-kr",
+    places: {
+      healing: [
+        {name:"소양강 스카이워크", time:"09:30", desc:"강 위를 걷는 유리 전망대, 소양강 풍경을 발아래로 즐기는 명소."},
+        {name:"남이섬", time:"10:00", desc:"메타세쿼이아길로 유명한 강 위의 작은 섬, 산책하기 좋은 명소."},
+        {name:"삼악산 호수케이블카", time:"14:00", desc:"의암호를 가로지르는 케이블카에서 보는 절경."}
+      ],
+      photo: [
+        {name:"남이섬 메타세쿼이아길", time:"10:30", desc:"드라마 촬영지로 유명한 사계절 포토존."},
+        {name:"김유정문학촌", time:"13:00", desc:"소설가 김유정의 생가와 문학 배경을 재현한 마을."},
+        {name:"춘천 애니메이션박물관", time:"15:00", desc:"다양한 캐릭터 조형물이 가득한 포토스팟."}
+      ],
+      food: [
+        {name:"명동 닭갈비골목", time:"12:00", desc:"춘천 대표 음식 닭갈비 맛집이 모인 거리."},
+        {name:"소양강 막국수거리", time:"12:30", desc:"시원한 막국수로 유명한 춘천 향토 음식점 밀집 지역."}
+      ],
+      activity: [
+        {name:"김유정역 레일바이크", time:"10:00", desc:"철길을 따라 페달을 밟는 인기 액티비티."},
+        {name:"남이섬 자전거·짚와이어", time:"14:30", desc:"섬을 둘러보는 자전거와 스릴 넘치는 짚와이어."}
+      ],
+      history: [
+        {name:"김유정문학촌", time:"13:00", desc:"근대 문학의 발자취를 따라가는 문학 테마 마을."},
+        {name:"춘천역사박물관", time:"11:00", desc:"춘천의 옛 모습과 역사를 소개하는 전시관."}
+      ],
+      night: [
+        {name:"의암호 스카이워크 야경", time:"19:30", desc:"호수에 비친 조명이 아름다운 야경 명소."},
+        {name:"소양강 처녀상 야경", time:"20:00", desc:"강변 조명 산책로에서 즐기는 야경."}
+      ]
+    },
+    hotels: [
+      {name:"춘천역·명동", desc:"교통과 먹거리가 가까운 시내 숙박지", keyword:"춘천 명동"},
+      {name:"남이섬 인근", desc:"자연 속 펜션·리조트 밀집 지역", keyword:"남이섬"}
+    ]
+  },
+  "단양": {
+    citySlug: "danyang-gun-kr",
+    places: {
+      healing: [
+        {name:"도담삼봉", time:"09:30", desc:"남한강 위 세 개의 봉우리, 단양팔경 중 으뜸으로 꼽히는 절경."},
+        {name:"단양강 잔도", time:"10:30", desc:"강변 절벽을 따라 걷는 데크길, 탁 트인 강 풍경."}
+      ],
+      photo: [
+        {name:"만천하스카이워크", time:"11:00", desc:"단양 시내와 남한강을 한눈에 담는 전망대."},
+        {name:"다리안 관광지", time:"13:30", desc:"계곡과 폭포가 어우러진 여름 명소."}
+      ],
+      food: [
+        {name:"단양마늘시장", time:"12:00", desc:"마늘한우와 마늘순대 등 단양 특산 먹거리."},
+        {name:"온달관광지 먹거리촌", time:"18:00", desc:"민물매운탕 등 강가 향토음식점이 모인 곳."}
+      ],
+      activity: [
+        {name:"만천하스카이워크 모노레일", time:"10:00", desc:"산 정상까지 오르는 모노레일 탑승 체험."},
+        {name:"온달관광지", time:"14:00", desc:"드라마 세트장과 온달동굴을 함께 둘러보는 코스."}
+      ],
+      history: [
+        {name:"온달산성", time:"13:00", desc:"삼국시대 축조된 산성, 온달장군 설화가 전해지는 유적."},
+        {name:"구인사", time:"11:30", desc:"웅장한 규모의 대한불교 총본산 사찰."}
+      ],
+      night: [
+        {name:"단양강 잔도 야경", time:"19:30", desc:"조명이 켜진 강변 잔도에서 즐기는 야경 산책."},
+        {name:"만천하스카이워크 야경", time:"20:00", desc:"산 위에서 내려다보는 단양 시내 야경."}
+      ]
+    },
+    hotels: [
+      {name:"단양읍내", desc:"만천하스카이워크와 가까운 중심 숙박지", keyword:"단양읍"},
+      {name:"온달관광지 인근", desc:"자연 속 리조트·펜션 지역", keyword:"온달관광지"}
+    ]
+  },
+  "대전": {
+    citySlug: "daejeon-kr",
+    places: {
+      healing: [
+        {name:"계족산 황톳길", time:"09:30", desc:"맨발로 걷는 황톳길로 유명한 힐링 트레킹 코스."},
+        {name:"한밭수목원", time:"10:30", desc:"도심 속 넓은 수목원, 산책과 피크닉에 좋은 공간."}
+      ],
+      photo: [
+        {name:"한빛탑(엑스포과학공원)", time:"11:00", desc:"대전의 랜드마크, 과학공원과 함께 즐기는 포토존."},
+        {name:"대동하늘공원", time:"16:00", desc:"코스모스와 대전 시내 전망이 아름다운 언덕."}
+      ],
+      food: [
+        {name:"성심당 본점", time:"12:00", desc:"대전 대표 명물 빵집, 튀김소보로가 유명."},
+        {name:"대전역 먹거리거리", time:"12:30", desc:"다양한 로컬 맛집이 모인 대전역 인근 거리."}
+      ],
+      activity: [
+        {name:"대전오월드", time:"10:00", desc:"놀이공원과 동물원을 함께 즐기는 테마파크."},
+        {name:"유성온천 족욕체험", time:"14:00", desc:"천연 온천수로 즐기는 무료 족욕 명소."}
+      ],
+      history: [
+        {name:"국립대전현충원", time:"10:30", desc:"호국 영령을 모신 국립묘지, 고요한 참배 공간."},
+        {name:"옛 충남도청사", time:"13:00", desc:"근대 건축양식이 남아있는 대전의 역사적 건물."}
+      ],
+      night: [
+        {name:"한빛탑 야경", time:"19:30", desc:"조명이 켜진 엑스포과학공원의 야경."},
+        {name:"대동하늘공원 야경", time:"20:00", desc:"대전 시내 전경을 내려다보는 야경 명소."}
+      ]
+    },
+    hotels: [
+      {name:"대전역·으능정이거리", desc:"교통과 번화가가 가까운 중심 숙박지", keyword:"대전역"},
+      {name:"유성온천", desc:"온천 호텔이 밀집한 휴양 숙박지", keyword:"유성온천"}
+    ]
+  },
+  "부여": {
+    citySlug: "buyeo-gun-kr",
+    places: {
+      healing: [
+        {name:"궁남지", time:"09:30", desc:"백제 왕궁의 연못 정원, 연꽃과 버드나무가 어우러진 힐링 명소."},
+        {name:"백마강 유람", time:"10:30", desc:"부소산성 아래 백마강을 따라 도는 뱃길 산책."}
+      ],
+      photo: [
+        {name:"부소산성", time:"11:00", desc:"백제 왕궁을 지키던 산성, 낙화암과 고란사가 있는 명소."},
+        {name:"궁남지 연꽃단지", time:"13:00", desc:"여름철 연꽃이 가득 피는 대표 포토존."}
+      ],
+      food: [
+        {name:"부여전통시장", time:"12:00", desc:"연잎밥 등 백제향토음식을 맛볼 수 있는 시장."},
+        {name:"구드래조각공원 먹거리촌", time:"18:00", desc:"백마강변 향토음식점이 모인 곳."}
+      ],
+      activity: [
+        {name:"백제문화단지", time:"10:00", desc:"백제 왕궁과 사찰을 재현한 대규모 역사 테마파크."},
+        {name:"궁남지 자전거", time:"14:30", desc:"연못 둘레를 도는 자전거 대여 코스."}
+      ],
+      history: [
+        {name:"정림사지", time:"10:30", desc:"백제 사찰터와 오층석탑이 남아있는 유네스코 세계유산."},
+        {name:"부소산성·낙화암", time:"11:00", desc:"백제 멸망의 역사가 깃든 유적지."},
+        {name:"국립부여박물관", time:"13:30", desc:"백제 금동대향로 등 백제 문화유산을 전시한 박물관."}
+      ],
+      night: [
+        {name:"궁남지 야경", time:"19:30", desc:"연못에 비친 조명이 아름다운 야경 명소."},
+        {name:"백제문화단지 야경", time:"20:00", desc:"조명이 켜진 사비궁의 웅장한 야경."}
+      ]
+    },
+    hotels: [
+      {name:"부여읍내", desc:"주요 유적지와 가까운 중심 숙박지", keyword:"부여읍"},
+      {name:"백제문화단지 인근", desc:"한옥스테이·리조트 지역", keyword:"백제문화단지"}
+    ]
+  },
+  "군산": {
+    citySlug: "gunsan-si-kr",
+    places: {
+      healing: [
+        {name:"은파호수공원", time:"09:30", desc:"호수를 따라 걷는 산책로, 분수와 조명이 아름다운 공원."},
+        {name:"선유도 해수욕장", time:"10:30", desc:"고군산군도의 조용하고 아름다운 섬 해변."}
+      ],
+      photo: [
+        {name:"경암동 철길마을", time:"11:00", desc:"옛 철길과 낡은 가옥이 남아있는 레트로 감성 마을."},
+        {name:"군산근대문화거리", time:"13:00", desc:"일제강점기 건축물이 남아있는 근대 역사 골목."}
+      ],
+      food: [
+        {name:"이성당 본점", time:"12:00", desc:"한국에서 가장 오래된 빵집, 단팥빵이 유명."},
+        {name:"군산 짬뽕거리", time:"12:30", desc:"진한 국물의 군산식 짬뽕 맛집이 모인 거리."}
+      ],
+      activity: [
+        {name:"고군산군도 드라이브", time:"10:00", desc:"다리로 연결된 섬들을 잇는 드라이브 코스."},
+        {name:"새만금방조제", time:"14:30", desc:"세계 최장 방조제를 달리는 드라이브·자전거 코스."}
+      ],
+      history: [
+        {name:"군산근대역사박물관", time:"11:00", desc:"일제강점기 군산항의 역사를 소개하는 박물관."},
+        {name:"동국사", time:"13:30", desc:"국내 유일의 일본식 사찰 건축양식이 남아있는 절."}
+      ],
+      night: [
+        {name:"은파호수공원 야경", time:"19:30", desc:"분수쇼와 조명이 어우러진 호수 야경."},
+        {name:"경암동 철길마을 야경", time:"20:00", desc:"레트로 조명이 켜진 골목 야경."}
+      ]
+    },
+    hotels: [
+      {name:"군산근대문화거리 인근", desc:"관광지와 가까운 중심 숙박지", keyword:"군산 근대문화거리"},
+      {name:"새만금·고군산 인근", desc:"해안 리조트 지역", keyword:"새만금"}
+    ]
+  },
+  "순천": {
+    citySlug: "suncheon-si-kr",
+    places: {
+      healing: [
+        {name:"순천만습지", time:"09:00", desc:"갈대밭이 펼쳐진 세계적인 연안 습지, 탐방로 산책 코스."},
+        {name:"순천만 용산전망대", time:"10:30", desc:"습지와 갯벌을 한눈에 담는 대표 전망대."}
+      ],
+      photo: [
+        {name:"순천만국가정원", time:"11:00", desc:"다양한 테마 정원이 펼쳐진 국내 최대 규모 정원."},
+        {name:"낙안읍성민속마을", time:"13:30", desc:"조선시대 읍성이 그대로 보존된 민속 마을."}
+      ],
+      food: [
+        {name:"순천 웃장", time:"12:00", desc:"짱뚱어탕 등 순천만 특산물을 맛볼 수 있는 시장."},
+        {name:"순천 원도심 먹자골목", time:"18:00", desc:"다양한 로컬 맛집이 모인 구도심 골목."}
+      ],
+      activity: [
+        {name:"순천만정원 스카이큐브", time:"10:00", desc:"국가정원과 순천만습지를 잇는 무인궤도차 체험."},
+        {name:"낙안읍성 전통체험", time:"14:00", desc:"초가집 마을에서 즐기는 전통문화 체험."}
+      ],
+      history: [
+        {name:"낙안읍성", time:"13:30", desc:"조선시대 읍성이 원형 그대로 보존된 사적지."},
+        {name:"순천드라마촬영장", time:"11:30", desc:"근현대 시대상을 재현한 오픈세트장."}
+      ],
+      night: [
+        {name:"순천만국가정원 야경", time:"19:30", desc:"조명이 켜진 정원의 몽환적인 야경."},
+        {name:"순천만습지 노을", time:"18:30", desc:"갈대밭 사이로 지는 붉은 노을 명소."}
+      ]
+    },
+    hotels: [
+      {name:"순천만국가정원 인근", desc:"정원과 가까운 관광 숙박지", keyword:"순천만국가정원"},
+      {name:"순천역·원도심", desc:"교통이 편리한 시내 숙박지", keyword:"순천역"}
+    ]
+  },
+  "광주": {
+    citySlug: "gwangju-kr",
+    places: {
+      healing: [
+        {name:"무등산", time:"09:30", desc:"광주를 대표하는 명산, 주상절리대가 유명한 트레킹 코스."},
+        {name:"광주호수생태공원", time:"10:30", desc:"호수를 따라 걷는 완만한 산책 코스."}
+      ],
+      photo: [
+        {name:"양림동 역사문화마을", time:"11:00", desc:"근대 선교사 유적과 카페가 어우러진 감성 골목."},
+        {name:"국립아시아문화전당", time:"13:00", desc:"독특한 현대 건축물이 인상적인 문화 복합공간."}
+      ],
+      food: [
+        {name:"충장로 상점가", time:"12:00", desc:"광주 대표 번화가, 다양한 맛집과 먹거리 골목."},
+        {name:"양동시장", time:"12:30", desc:"전통시장에서 즐기는 광주 로컬 먹거리."}
+      ],
+      activity: [
+        {name:"국립아시아문화전당 전시관람", time:"10:00", desc:"다양한 아시아 문화 전시와 공연을 즐기는 공간."},
+        {name:"5·18기념공원 자전거", time:"14:00", desc:"공원을 둘러보는 자전거 라이딩 코스."}
+      ],
+      history: [
+        {name:"국립5·18민주묘지", time:"10:30", desc:"민주화 운동의 역사를 기리는 국립 묘지."},
+        {name:"광주역사민속박물관", time:"13:00", desc:"광주의 역사와 민속문화를 소개하는 박물관."}
+      ],
+      night: [
+        {name:"충장로·금남로 야경", time:"19:30", desc:"번화가의 화려한 조명과 활기찬 야경."},
+        {name:"국립아시아문화전당 야경", time:"20:00", desc:"독특한 건축물이 조명을 받아 빛나는 야경."}
+      ]
+    },
+    hotels: [
+      {name:"충장로·금남로", desc:"번화가 중심의 교통 편리한 숙박지", keyword:"충장로"},
+      {name:"상무지구", desc:"신도심의 깔끔한 호텔 밀집 지역", keyword:"상무지구"}
+    ]
+  },
+  "목포": {
+    citySlug: "mokpo-si-kr",
+    places: {
+      healing: [
+        {name:"유달산", time:"09:30", desc:"기암괴석과 목포 시내 전망이 아름다운 대표 명산."},
+        {name:"갓바위 해안산책로", time:"10:30", desc:"바닷가를 따라 걷는 조용한 산책 코스."}
+      ],
+      photo: [
+        {name:"목포해상케이블카", time:"11:00", desc:"바다와 유달산을 잇는 케이블카에서 보는 절경."},
+        {name:"목포근대역사관", time:"13:30", desc:"붉은 벽돌 건물이 인상적인 근대 건축물."}
+      ],
+      food: [
+        {name:"목포 자유시장", time:"12:00", desc:"세발낙지, 홍어 등 목포 대표 수산물 시장."},
+        {name:"목포항구 젓갈거리", time:"18:00", desc:"다양한 젓갈과 해산물 요리를 맛볼 수 있는 거리."}
+      ],
+      activity: [
+        {name:"목포해상케이블카", time:"10:00", desc:"바다 위를 가로지르는 케이블카 탑승 체험."},
+        {name:"고하도 스카이워크", time:"14:30", desc:"바다 위를 걷는 유리 전망대 체험."}
+      ],
+      history: [
+        {name:"목포근대역사관", time:"13:30", desc:"개항기 목포의 역사를 소개하는 박물관."},
+        {name:"국립해양문화재연구소", time:"11:30", desc:"서남해 해양문화와 보존 유물을 전시한 박물관."}
+      ],
+      night: [
+        {name:"목포해상케이블카 야경", time:"19:30", desc:"조명이 켜진 바다와 유달산의 야경."},
+        {name:"평화광장 분수 야경", time:"20:00", desc:"음악분수와 조명이 어우러진 야경 명소."}
+      ]
+    },
+    hotels: [
+      {name:"평화광장 인근", desc:"야경 명소와 가까운 신도심 숙박지", keyword:"평화광장"},
+      {name:"목포역·구도심", desc:"근대문화거리와 가까운 중심 숙박지", keyword:"목포역"}
+    ]
+  },
+  "대구": {
+    citySlug: "daegu-kr",
+    places: {
+      healing: [
+        {name:"앞산공원", time:"09:30", desc:"케이블카로 오르는 대구 대표 산, 시내 전망이 아름다운 곳."},
+        {name:"수성못", time:"10:30", desc:"호수를 따라 걷는 산책로, 분수와 카페거리가 있는 명소."}
+      ],
+      photo: [
+        {name:"김광석다시그리기길", time:"11:00", desc:"가수 김광석을 기리는 벽화 골목, 감성 포토존."},
+        {name:"근대골목(청라언덕)", time:"13:00", desc:"근대 건축물이 남아있는 역사 골목."}
+      ],
+      food: [
+        {name:"서문시장", time:"12:00", desc:"대구 최대 전통시장, 야시장 먹거리로 유명."},
+        {name:"안지랑곱창골목", time:"18:00", desc:"대구 대표 먹자골목, 곱창구이 맛집이 모여있음."}
+      ],
+      activity: [
+        {name:"앞산 케이블카", time:"10:00", desc:"대구 시내를 한눈에 담는 케이블카 탑승."},
+        {name:"수성못 오리배", time:"14:00", desc:"호수를 즐기는 오리배 체험."}
+      ],
+      history: [
+        {name:"근대골목(계산성당·청라언덕)", time:"13:00", desc:"대구의 근대 개항기 역사를 담은 골목."},
+        {name:"국채보상운동기념공원", time:"11:00", desc:"국채보상운동을 기념하는 도심 공원."}
+      ],
+      night: [
+        {name:"수성못 야경", time:"19:30", desc:"조명이 비친 호수와 분수쇼 야경."},
+        {name:"동성로 야경", time:"20:00", desc:"대구 최대 번화가의 활기찬 야경."}
+      ]
+    },
+    hotels: [
+      {name:"동성로", desc:"대구 최대 번화가, 쇼핑·맛집이 가까운 숙박지", keyword:"동성로"},
+      {name:"동대구역", desc:"KTX역과 가까운 교통 편리한 숙박지", keyword:"동대구역"}
+    ]
+  },
+  "안동": {
+    citySlug: "andong-si-kr",
+    places: {
+      healing: [
+        {name:"안동호반나들이길", time:"09:30", desc:"호수를 따라 걷는 완만한 산책 코스."},
+        {name:"월영교", time:"10:30", desc:"국내에서 가장 긴 목책 인도교, 강변 산책 명소."}
+      ],
+      photo: [
+        {name:"하회마을", time:"11:00", desc:"유네스코 세계유산, 전통 한옥과 초가가 어우러진 마을."},
+        {name:"병산서원", time:"13:30", desc:"배롱나무와 만대루가 어우러진 아름다운 서원."}
+      ],
+      food: [
+        {name:"안동찜닭거리", time:"12:00", desc:"안동 대표 음식 찜닭 맛집이 모인 거리."},
+        {name:"안동 헛제사밥", time:"18:00", desc:"제사 음식을 재현한 안동 전통 반가 음식."}
+      ],
+      activity: [
+        {name:"월영교 달빛여행", time:"19:00", desc:"다리 위에서 즐기는 야간 산책과 분수쇼."},
+        {name:"하회마을 전통문화체험", time:"14:00", desc:"탈춤 공연과 전통 체험을 즐기는 프로그램."}
+      ],
+      history: [
+        {name:"하회마을", time:"11:00", desc:"풍산 류씨 집성촌으로 조선시대 양반문화가 살아있는 마을."},
+        {name:"도산서원", time:"10:30", desc:"퇴계 이황을 기리는 조선시대 대표 서원."},
+        {name:"안동민속박물관", time:"13:00", desc:"안동의 유교 문화와 생활사를 소개하는 박물관."}
+      ],
+      night: [
+        {name:"월영교 야경", time:"19:30", desc:"조명이 켜진 다리와 강물이 어우러진 야경."},
+        {name:"하회마을 밤길", time:"20:00", desc:"고즈넉한 전통 마을의 밤 풍경."}
+      ]
+    },
+    hotels: [
+      {name:"안동시내", desc:"찜닭거리와 가까운 중심 숙박지", keyword:"안동 시내"},
+      {name:"하회마을 인근", desc:"한옥스테이 체험이 가능한 전통 숙박지", keyword:"하회마을"}
+    ]
+  },
+  "포항": {
+    citySlug: "pohang-si-kr",
+    places: {
+      healing: [
+        {name:"영일대해수욕장", time:"09:30", desc:"도심과 가까운 포항 대표 해변, 아침 산책 코스."},
+        {name:"환호공원", time:"10:30", desc:"바다 전망이 아름다운 언덕 공원."}
+      ],
+      photo: [
+        {name:"스페이스워크", time:"10:30", desc:"거대한 롤러코스터 모양의 구조물, 포항 대표 포토스팟."},
+        {name:"호미곶", time:"13:00", desc:"상생의 손 조형물이 있는 한반도 동쪽 끝 명소."}
+      ],
+      food: [
+        {name:"죽도시장", time:"12:00", desc:"포항 최대 전통시장, 물회와 대게로 유명."},
+        {name:"영일대 물회거리", time:"18:00", desc:"바다 전망과 함께 즐기는 포항식 물회."}
+      ],
+      activity: [
+        {name:"영일대해수욕장 해상누각", time:"10:00", desc:"바다 위에 세워진 전통 누각 산책."},
+        {name:"스페이스워크 체험", time:"14:00", desc:"계단형 구조물을 오르내리는 독특한 체험."}
+      ],
+      history: [
+        {name:"호미곶 새천년기념관", time:"13:30", desc:"호미곶의 역사와 일출 명소로서의 의미를 소개."},
+        {name:"구룡포 근대문화거리", time:"11:00", desc:"일제강점기 일본인 가옥이 남아있는 거리."}
+      ],
+      night: [
+        {name:"영일대해수욕장 야경", time:"19:30", desc:"해상누각 조명과 바다가 어우러진 야경."},
+        {name:"스페이스워크 야경", time:"20:00", desc:"조명이 켜진 독특한 구조물의 야경."}
+      ]
+    },
+    hotels: [
+      {name:"영일대해수욕장 인근", desc:"해변 바로 앞 숙박지", keyword:"영일대"},
+      {name:"포항시내·죽도시장", desc:"시장과 가까운 중심 숙박지", keyword:"포항 죽도시장"}
+    ]
+  },
+  "울산": {
+    citySlug: "ulsan-kr",
+    places: {
+      healing: [
+        {name:"태화강 국가정원", time:"09:30", desc:"대나무숲과 강변이 어우러진 국내 첫 국가정원."},
+        {name:"대왕암공원", time:"10:30", desc:"해안 절벽과 소나무숲이 어우러진 산책 명소."}
+      ],
+      photo: [
+        {name:"간절곶", time:"11:00", desc:"한반도에서 해가 가장 먼저 뜨는 곳으로 유명한 해안 명소."},
+        {name:"십리대숲", time:"13:00", desc:"태화강변에 펼쳐진 울창한 대나무숲 산책로."}
+      ],
+      food: [
+        {name:"태화시장", time:"12:00", desc:"다양한 먹거리를 즐길 수 있는 전통시장."},
+        {name:"방어진 회시장", time:"18:00", desc:"싱싱한 활어회를 맛볼 수 있는 항구 시장."}
+      ],
+      activity: [
+        {name:"태화강 대나무숲 자전거", time:"10:00", desc:"강변을 따라 즐기는 자전거 라이딩."},
+        {name:"울산대공원", time:"14:00", desc:"장미정원과 동물원을 함께 즐기는 도심 공원."}
+      ],
+      history: [
+        {name:"반구대 암각화", time:"11:30", desc:"선사시대 고래잡이 모습이 새겨진 국보급 암각화."},
+        {name:"울산박물관", time:"13:30", desc:"울산의 산업 발전사와 지역 역사를 소개하는 박물관."}
+      ],
+      night: [
+        {name:"태화강 십리대숲 야경", time:"19:30", desc:"조명이 비친 대나무숲의 신비로운 야경."},
+        {name:"대왕암공원 야경", time:"20:00", desc:"해안 절벽과 등대가 어우러진 야경."}
+      ]
+    },
+    hotels: [
+      {name:"삼산동", desc:"백화점·번화가가 밀집한 중심 숙박지", keyword:"삼산동"},
+      {name:"태화강역 인근", desc:"국가정원과 가까운 교통 편리한 숙박지", keyword:"태화강역"}
+    ]
+  },
+  "통영": {
+    citySlug: "tongyeong-si-kr",
+    places: {
+      healing: [
+        {name:"동피랑마을", time:"09:30", desc:"벽화가 가득한 언덕 마을, 바다 전망 산책 코스."},
+        {name:"통영항 산책로", time:"10:30", desc:"항구를 따라 걷는 여유로운 해안 산책."}
+      ],
+      photo: [
+        {name:"동피랑벽화마을", time:"09:30", desc:"알록달록한 벽화로 가득한 통영 대표 포토존."},
+        {name:"통영케이블카(미륵산)", time:"11:00", desc:"한려수도 전경을 한눈에 담는 케이블카 명소."}
+      ],
+      food: [
+        {name:"통영중앙시장", time:"12:00", desc:"충무김밥과 꿀빵 등 통영 명물 먹거리 시장."},
+        {name:"서호시장", time:"18:00", desc:"다양한 해산물 요리를 맛볼 수 있는 전통시장."}
+      ],
+      activity: [
+        {name:"한려수도조망케이블카", time:"10:00", desc:"한려수도의 절경을 감상하는 케이블카 탑승."},
+        {name:"루지 통영", time:"14:00", desc:"산에서 내려오는 스릴 넘치는 레일 슬라이드 체험."}
+      ],
+      history: [
+        {name:"통영충렬사", time:"13:00", desc:"이순신 장군을 기리는 사당, 통영의 역사적 유적."},
+        {name:"세병관", time:"11:30", desc:"조선시대 삼도수군통제영의 중심 건물, 국보로 지정된 목조 건축."}
+      ],
+      night: [
+        {name:"동피랑 야경", time:"19:30", desc:"언덕 마을에서 내려다보는 항구 야경."},
+        {name:"강구안 야경", time:"20:00", desc:"정박한 배들과 조명이 어우러진 포구 야경."}
+      ]
+    },
+    hotels: [
+      {name:"강구안·동피랑 인근", desc:"항구와 가까운 중심 숙박지", keyword:"강구안"},
+      {name:"미륵도·한산도 인근", desc:"케이블카와 가까운 리조트 지역", keyword:"미륵도"}
+    ]
+  },
+  "거제": {
+    citySlug: "geoje-si-kr",
+    places: {
+      healing: [
+        {name:"바람의 언덕", time:"09:30", desc:"초원과 바다가 어우러진 거제 대표 힐링 명소."},
+        {name:"학동몽돌해변", time:"10:30", desc:"몽돌이 파도에 부딪히는 소리가 인상적인 해변."}
+      ],
+      photo: [
+        {name:"바람의 언덕 풍차", time:"09:30", desc:"초록 언덕 위 하얀 풍차, 거제 대표 포토존."},
+        {name:"외도 보타니아", time:"13:00", desc:"지중해풍 정원이 펼쳐진 섬 식물원."}
+      ],
+      food: [
+        {name:"거제 고현시장", time:"12:00", desc:"멍게비빔밥 등 거제 특산 해산물 먹거리."},
+        {name:"흥남해수욕장 활어회센터", time:"18:00", desc:"싱싱한 활어회를 맛볼 수 있는 해변 맛집가."}
+      ],
+      activity: [
+        {name:"외도 보타니아 유람선", time:"10:00", desc:"배를 타고 건너는 이국적인 섬 정원 탐방."},
+        {name:"바람의 언덕 짚트랙", time:"14:00", desc:"바다 위를 가로지르는 스릴 넘치는 짚라인."}
+      ],
+      history: [
+        {name:"거제포로수용소유적공원", time:"11:00", desc:"6·25전쟁 포로수용소를 재현한 역사 공원."},
+        {name:"조선해양문화관", time:"13:30", desc:"거제의 조선산업 역사를 소개하는 전시관."}
+      ],
+      night: [
+        {name:"바람의 언덕 노을", time:"18:30", desc:"초원 위로 붉게 지는 노을이 아름다운 명소."},
+        {name:"거제대교 야경", time:"19:30", desc:"조명이 켜진 다리와 바다가 어우러진 야경."}
+      ]
+    },
+    hotels: [
+      {name:"장승포·학동 인근", desc:"해변과 가까운 리조트 밀집 지역", keyword:"학동몽돌해변"},
+      {name:"고현동", desc:"거제 중심 번화가, 교통이 편리한 숙박지", keyword:"고현동"}
+    ]
+  }
+};
+
+// ============ 상태 ============
+let selectedTags = [];
+let currentRegion = null;
+let currentDay = 1;
+let generatedCourse = null; // {region, tags, day1, day2, key}
+let hotelFilter = "전체";
+let viewStack = ["home"];
+
+// ============ 네비게이션 ============
+const ALL_VIEWS = ["home","region","course","hotels","mypage","favorites"];
+const TABBAR_VIEWS = ["home","course","favorites","mypage"];
+
+function renderView(name){
+  ALL_VIEWS.forEach(v=>{
+    document.getElementById("view-"+v).classList.toggle("hidden", v!==name);
+  });
+  document.getElementById("tabbar").classList.toggle("hidden", !TABBAR_VIEWS.includes(name));
+  document.querySelectorAll(".tabbar button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.tab===name);
+  });
+}
+
+function goTo(name){ viewStack.push(name); renderView(name); }
+function goBack(){
+  if(viewStack.length>1){ viewStack.pop(); }
+  renderView(viewStack[viewStack.length-1]);
+}
+function switchTab(name){
+  if(name==="course" && !generatedCourse){ name="home"; }
+  viewStack=[name]; renderView(name);
+  if(name==="favorites") renderFavorites();
+  if(name==="mypage") refreshCidStatus();
+}
+
+document.querySelectorAll(".tabbar button").forEach(btn=>{
+  btn.addEventListener("click", ()=>switchTab(btn.dataset.tab));
+});
+document.getElementById("region-back").addEventListener("click", goBack);
+document.getElementById("course-back").addEventListener("click", ()=>{ viewStack=["home"]; renderView("home"); });
+document.getElementById("hotels-back").addEventListener("click", goBack);
+
+// ============ 지역 선택 ============
+const regionField = document.getElementById("region-field");
+const regionFieldVal = document.getElementById("region-field-val");
+const regionGrid = document.getElementById("region-grid");
+
+regionGrid.innerHTML = Object.keys(REGION_DATA).map(name=>{
+  const meta = REGION_META[name];
+  return `<div class="region-tile" data-region="${name}" style="background:${meta.grad}">
+            <span class="emoji">${meta.emoji}</span>
+            <span class="label">${name}</span>
+          </div>`;
+}).join("");
+
+regionField.addEventListener("click", ()=>goTo("region"));
+
+regionGrid.querySelectorAll(".region-tile").forEach(tile=>{
+  tile.addEventListener("click", ()=>{
+    currentRegion = tile.dataset.region;
+    regionFieldVal.textContent = currentRegion;
+    regionFieldVal.classList.remove("placeholder");
+    regionField.classList.add("filled");
+    regionGrid.querySelectorAll(".region-tile").forEach(t=>t.classList.toggle("selected", t===tile));
+    refreshGenerateButton();
+    goBack();
+  });
+});
+
+// ============ 취향 칩 ============
+const chipGroup = document.getElementById("chip-group");
+const btnGenerate = document.getElementById("btn-generate");
+
+function refreshGenerateButton(){
+  btnGenerate.disabled = !(currentRegion && selectedTags.length>0);
+}
+function toggleChip(chip){
+  const key = chip.dataset.key;
+  if(selectedTags.includes(key)){
+    selectedTags = selectedTags.filter(k=>k!==key);
+    chip.classList.remove("active");
+  } else {
+    if(selectedTags.length>=3) return;
+    selectedTags.push(key);
+    chip.classList.add("active");
+  }
+  refreshGenerateButton();
+}
+chipGroup.querySelectorAll(".chip").forEach(chip=>{
+  chip.addEventListener("click", ()=>toggleChip(chip));
+  chip.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleChip(chip);} });
+});
+
+// ============ 코스 생성 ============
+function buildCourse(region){
+  const data = REGION_DATA[region];
+  const pool = [];
+  selectedTags.forEach(key=>{
+    (data.places[key]||[]).forEach(p=>pool.push({...p, tagKey:key}));
+  });
+  pool.sort((a,b)=>a.time.localeCompare(b.time));
+  const day1=[], day2=[];
+  pool.forEach((p,i)=>{
+    if(i%2===0 && day1.length<4) day1.push(p);
+    else if(day2.length<4) day2.push(p);
+    else if(day1.length<4) day1.push(p);
+  });
+  day1.sort((a,b)=>a.time.localeCompare(b.time));
+  day2.sort((a,b)=>a.time.localeCompare(b.time));
+  return {day1, day2};
+}
+
+function renderTimeline(day){
+  const list = day===1 ? generatedCourse.day1 : generatedCourse.day2;
+  const timelineEl = document.getElementById("timeline");
+  timelineEl.innerHTML = list.map(p=>{
+    const meta = TAG_META[p.tagKey];
+    return `<div class="trow">
+      <div class="thumb" style="background:${meta.grad}">${meta.emoji}</div>
+      <div class="body">
+        <span class="time">${p.time}</span><span class="tag">${meta.label}</span>
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+      </div>
+    </div>`;
+  }).join("") || `<p style="font-size:12px;color:var(--sub);padding:0 4px;">추천할 장소가 부족해요. 취향을 더 선택해보세요.</p>`;
+}
+
+function favKeyOf(region, tags){ return region+"|"+[...tags].sort().join(","); }
+
+function updateHeart(){
+  const heart = document.getElementById("course-heart");
+  const saved = getFavorites();
+  const isSaved = saved.some(f=>f.key===generatedCourse.key);
+  heart.textContent = isSaved ? "❤️" : "🤍";
+  heart.classList.toggle("active", isSaved);
+}
+
+btnGenerate.addEventListener("click", ()=>{
+  if(!currentRegion || selectedTags.length===0) return;
+  const course = buildCourse(currentRegion);
+  generatedCourse = {
+    region: currentRegion,
+    tags: [...selectedTags],
+    day1: course.day1,
+    day2: course.day2,
+    key: favKeyOf(currentRegion, selectedTags)
+  };
+  currentDay = 1;
+  document.querySelectorAll(".daytab").forEach(t=>t.classList.toggle("active", t.dataset.day==="1"));
+  const tagLabels = generatedCourse.tags.map(k=>TAG_META[k].label).join(", ");
+  document.getElementById("course-title").textContent = `${currentRegion} 1박 2일 추천 코스`;
+  document.getElementById("course-sub").textContent = `${tagLabels}까지 완벽한 ${currentRegion} 여행`;
+  renderTimeline(1);
+  updateHeart();
+  viewStack=["home","course"];
+  renderView("course");
+});
+
+document.querySelectorAll(".daytab").forEach(tab=>{
+  tab.addEventListener("click", ()=>{
+    document.querySelectorAll(".daytab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    currentDay = parseInt(tab.dataset.day,10);
+    renderTimeline(currentDay);
+  });
+});
+
+document.getElementById("course-heart").addEventListener("click", ()=>{
+  if(!generatedCourse) return;
+  let saved = getFavorites();
+  const idx = saved.findIndex(f=>f.key===generatedCourse.key);
+  if(idx>=0){ saved.splice(idx,1); }
+  else{ saved.unshift({...generatedCourse, savedAt: Date.now()}); }
+  setFavorites(saved);
+  updateHeart();
+});
+
+document.getElementById("btn-to-hotels").addEventListener("click", ()=>{
+  if(!generatedCourse) return;
+  hotelFilter = "전체";
+  renderHotelFilters();
+  renderHotelList();
+  document.getElementById("hotels-title").textContent = `${generatedCourse.region} 추천 숙소`;
+  refreshAffiliateNote();
+  goTo("hotels");
+});
+
+// ============ 숙소 ============
+function renderHotelFilters(){
+  const data = REGION_DATA[generatedCourse.region];
+  const names = ["전체", ...data.hotels.map(h=>h.name)];
+  document.getElementById("hotel-filters").innerHTML = names.map(n=>
+    `<div class="f ${n===hotelFilter?'active':''}" data-name="${n}">${n}</div>`
+  ).join("");
+  document.querySelectorAll(".hotel-filters .f").forEach(f=>{
+    f.addEventListener("click", ()=>{
+      hotelFilter = f.dataset.name;
+      renderHotelFilters();
+      renderHotelList();
+    });
+  });
+}
+
+function renderHotelList(){
+  const data = REGION_DATA[generatedCourse.region];
+  const meta = REGION_META[generatedCourse.region];
+  const list = hotelFilter==="전체" ? data.hotels : data.hotels.filter(h=>h.name===hotelFilter);
+  document.getElementById("hotel-list").innerHTML = list.map(h=>`
+    <div class="hcard">
+      <div class="photo" style="background:${meta.grad}">${meta.emoji}</div>
+      <div class="body">
+        <div class="name">${h.name}</div>
+        <div class="desc">${h.desc}</div>
+        <a class="go" href="${agodaLink(data.citySlug, h.keyword)}" target="_blank" rel="noopener">아고다에서 실시간 특가 보기 →</a>
+      </div>
+    </div>
+  `).join("");
+}
+
+function refreshAffiliateNote(){
+  const mine = localStorage.getItem("myAgodaCid");
+  const note = document.getElementById("affiliate-note");
+  note.textContent = mine
+    ? "내 아고다 파트너 코드로 연결됩니다. 예약이 발생하면 수수료가 나에게 지급돼요."
+    : "아직 개인 파트너 코드가 없어요. 마이 탭에서 코드를 등록하면 예약 수수료를 직접 받을 수 있어요.";
+}
+
+// ============ 즐겨찾기 ============
+function getFavorites(){
+  try{ return JSON.parse(localStorage.getItem("savedCourses")||"[]"); }catch(e){ return []; }
+}
+function setFavorites(list){ localStorage.setItem("savedCourses", JSON.stringify(list)); }
+
+function renderFavorites(){
+  const saved = getFavorites();
+  const el = document.getElementById("fav-list");
+  if(saved.length===0){
+    el.innerHTML = `<div class="empty">아직 저장한 코스가 없어요.<br>코스 결과 화면에서 하트를 눌러 저장해보세요.</div>`;
+    return;
+  }
+  el.innerHTML = saved.map((f,i)=>{
+    const meta = REGION_META[f.region];
+    const tagLabels = f.tags.map(k=>TAG_META[k].label).join(", ");
+    const date = new Date(f.savedAt).toLocaleDateString("ko-KR");
+    return `<div class="fav-card" data-idx="${i}">
+      <span class="emoji">${meta.emoji}</span>
+      <div class="info">
+        <div class="name">${f.region} 1박 2일</div>
+        <div class="meta">${tagLabels} · ${date}</div>
+      </div>
+      <button class="del" data-idx="${i}">✕</button>
+    </div>`;
+  }).join("");
+  el.querySelectorAll(".fav-card").forEach(card=>{
+    card.addEventListener("click", (e)=>{
+      if(e.target.classList.contains("del")) return;
+      const idx = parseInt(card.dataset.idx,10);
+      const f = getFavorites()[idx];
+      generatedCourse = f;
+      currentRegion = f.region;
+      selectedTags = [...f.tags];
+      currentDay = 1;
+      document.querySelectorAll(".daytab").forEach(t=>t.classList.toggle("active", t.dataset.day==="1"));
+      const tagLabels = f.tags.map(k=>TAG_META[k].label).join(", ");
+      document.getElementById("course-title").textContent = `${f.region} 1박 2일 추천 코스`;
+      document.getElementById("course-sub").textContent = `${tagLabels}까지 완벽한 ${f.region} 여행`;
+      renderTimeline(1);
+      updateHeart();
+      viewStack=["home","course"];
+      renderView("course");
+    });
+  });
+  el.querySelectorAll(".del").forEach(btn=>{
+    btn.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.idx,10);
+      const list = getFavorites();
+      list.splice(idx,1);
+      setFavorites(list);
+      renderFavorites();
+    });
+  });
+}
+
+// ============ 마이(CID) ============
+const cidInput = document.getElementById("cid-input");
+const cidStatus = document.getElementById("cid-status");
+
+function refreshCidStatus(){
+  const mine = localStorage.getItem("myAgodaCid");
+  cidInput.value = mine || "";
+  if(mine){
+    cidStatus.textContent = `✓ 내 코드(${mine})가 적용 중이에요. 모든 예약 링크에 이 코드가 사용돼요.`;
+    cidStatus.classList.add("ok");
+  } else {
+    cidStatus.textContent = "아직 설정 전이에요. 저장하면 이 코드로 예약 링크가 생성돼요.";
+    cidStatus.classList.remove("ok");
+  }
+}
+document.getElementById("cid-save").addEventListener("click", ()=>{
+  const val = cidInput.value.trim();
+  if(val){ localStorage.setItem("myAgodaCid", val); }
+  else{ localStorage.removeItem("myAgodaCid"); }
+  refreshCidStatus();
+});
+
+// ============ 초기화 ============
+refreshGenerateButton();
+renderGoods();
+renderView("home");
+
+// ============ PWA(홈 화면 설치) ============
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>

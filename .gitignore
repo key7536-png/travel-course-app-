@@ -1,0 +1,6 @@
+dist/
+*.zip
+*.png
+*.PNG
+serve.ps1
+.claude/
